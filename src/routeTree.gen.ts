@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppWaitlistRouteImport } from './routes/_app.waitlist'
+import { Route as AppBedsRouteImport } from './routes/_app.beds'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -27,27 +28,35 @@ const AppWaitlistRoute = AppWaitlistRouteImport.update({
   path: '/waitlist',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBedsRoute = AppBedsRouteImport.update({
+  id: '/beds',
+  path: '/beds',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/beds': typeof AppBedsRoute
   '/waitlist': typeof AppWaitlistRoute
 }
 export interface FileRoutesByTo {
+  '/beds': typeof AppBedsRoute
   '/waitlist': typeof AppWaitlistRoute
   '/': typeof AppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/_app/beds': typeof AppBedsRoute
   '/_app/waitlist': typeof AppWaitlistRoute
   '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/waitlist'
+  fullPaths: '/' | '/beds' | '/waitlist'
   fileRoutesByTo: FileRoutesByTo
-  to: '/waitlist' | '/'
-  id: '__root__' | '/_app' | '/_app/waitlist' | '/_app/'
+  to: '/beds' | '/waitlist' | '/'
+  id: '__root__' | '/_app' | '/_app/beds' | '/_app/waitlist' | '/_app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,15 +86,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWaitlistRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/beds': {
+      id: '/_app/beds'
+      path: '/beds'
+      fullPath: '/beds'
+      preLoaderRoute: typeof AppBedsRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
+  AppBedsRoute: typeof AppBedsRoute
   AppWaitlistRoute: typeof AppWaitlistRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppBedsRoute: AppBedsRoute,
   AppWaitlistRoute: AppWaitlistRoute,
   AppIndexRoute: AppIndexRoute,
 }
