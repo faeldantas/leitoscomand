@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppWaitlistRouteImport } from './routes/_app.waitlist'
+import { Route as AppConfigRouteImport } from './routes/_app.config'
 import { Route as AppBedsRouteImport } from './routes/_app.beds'
 
 const AppRoute = AppRouteImport.update({
@@ -28,6 +29,11 @@ const AppWaitlistRoute = AppWaitlistRouteImport.update({
   path: '/waitlist',
   getParentRoute: () => AppRoute,
 } as any)
+const AppConfigRoute = AppConfigRouteImport.update({
+  id: '/config',
+  path: '/config',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppBedsRoute = AppBedsRouteImport.update({
   id: '/beds',
   path: '/beds',
@@ -37,10 +43,12 @@ const AppBedsRoute = AppBedsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/beds': typeof AppBedsRoute
+  '/config': typeof AppConfigRoute
   '/waitlist': typeof AppWaitlistRoute
 }
 export interface FileRoutesByTo {
   '/beds': typeof AppBedsRoute
+  '/config': typeof AppConfigRoute
   '/waitlist': typeof AppWaitlistRoute
   '/': typeof AppIndexRoute
 }
@@ -48,15 +56,22 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_app/beds': typeof AppBedsRoute
+  '/_app/config': typeof AppConfigRoute
   '/_app/waitlist': typeof AppWaitlistRoute
   '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/beds' | '/waitlist'
+  fullPaths: '/' | '/beds' | '/config' | '/waitlist'
   fileRoutesByTo: FileRoutesByTo
-  to: '/beds' | '/waitlist' | '/'
-  id: '__root__' | '/_app' | '/_app/beds' | '/_app/waitlist' | '/_app/'
+  to: '/beds' | '/config' | '/waitlist' | '/'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/_app/beds'
+    | '/_app/config'
+    | '/_app/waitlist'
+    | '/_app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -86,6 +101,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWaitlistRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/config': {
+      id: '/_app/config'
+      path: '/config'
+      fullPath: '/config'
+      preLoaderRoute: typeof AppConfigRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/beds': {
       id: '/_app/beds'
       path: '/beds'
@@ -98,12 +120,14 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppBedsRoute: typeof AppBedsRoute
+  AppConfigRoute: typeof AppConfigRoute
   AppWaitlistRoute: typeof AppWaitlistRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppBedsRoute: AppBedsRoute,
+  AppConfigRoute: AppConfigRoute,
   AppWaitlistRoute: AppWaitlistRoute,
   AppIndexRoute: AppIndexRoute,
 }
