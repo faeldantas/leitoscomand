@@ -76,10 +76,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Sistema de gestão de leitos e setores hospitalares em tempo real." },
       { name: "author", content: "SisLeitos Pro" },
       { property: "og:title", content: "SisLeitos Pro — Gestão Hospitalar" },
-      { property: "og:description", content: "Painel clínico para controle de ocupação, fila de espera e mapa de leitos." },
+      { property: "og:description", content: "Sistema de gestão de leitos e setores hospitalares em tempo real." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "SisLeitos Pro — Gestão Hospitalar" },
+      { name: "twitter:description", content: "Sistema de gestão de leitos e setores hospitalares em tempo real." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/99e01b4e-4234-43ff-b434-ee64d08c3f73/id-preview-26d8074a--25c63712-455a-4241-822d-df6b05a5aac2.lovable.app-1778951830102.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/99e01b4e-4234-43ff-b434-ee64d08c3f73/id-preview-26d8074a--25c63712-455a-4241-822d-df6b05a5aac2.lovable.app-1778951830102.png" },
     ],
     links: [
       {
