@@ -1,15 +1,22 @@
-import { Link, Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import {
   Activity,
   BedDouble,
   LayoutDashboard,
   ListOrdered,
+  LogOut,
   Settings2,
   Stethoscope,
 } from "lucide-react";
 import { HospitalProvider } from "@/lib/hospital-store";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_app")({
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) throw redirect({ to: "/login" });
+  },
   component: AppLayout,
 });
 
