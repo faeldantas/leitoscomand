@@ -154,20 +154,6 @@ function AppLayout() {
         </header>
 
 
-        {/* Mobile top bar */}
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-background/80 px-4 py-3 backdrop-blur lg:hidden">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
-              <Stethoscope className="h-4 w-4" />
-            </div>
-            <p className="text-sm font-semibold">SisLeitos Pro</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
-              AS
-            </div>
-          </div>
-        </header>
 
         <main className="pb-24 lg:pb-10 lg:pl-64">
           <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
