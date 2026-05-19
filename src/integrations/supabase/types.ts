@@ -14,16 +14,202 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      audit_logs: {
+        Row: {
+          action: string
+          detail: string
+          id: string
+          patient: string
+          timestamp: string
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          detail?: string
+          id?: string
+          patient?: string
+          timestamp?: string
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          detail?: string
+          id?: string
+          patient?: string
+          timestamp?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      beds: {
+        Row: {
+          admission_date: string | null
+          created_at: string
+          id: string
+          label: string
+          patient_age: number | null
+          patient_diagnosis: string | null
+          patient_name: string | null
+          sector_id: string
+          status: Database["public"]["Enums"]["bed_status"]
+        }
+        Insert: {
+          admission_date?: string | null
+          created_at?: string
+          id?: string
+          label: string
+          patient_age?: number | null
+          patient_diagnosis?: string | null
+          patient_name?: string | null
+          sector_id: string
+          status?: Database["public"]["Enums"]["bed_status"]
+        }
+        Update: {
+          admission_date?: string | null
+          created_at?: string
+          id?: string
+          label?: string
+          patient_age?: number | null
+          patient_diagnosis?: string | null
+          patient_name?: string | null
+          sector_id?: string
+          status?: Database["public"]["Enums"]["bed_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beds_sector_id_fkey"
+            columns: ["sector_id"]
+            isOneToOne: false
+            referencedRelation: "sectors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          full_name?: string
+          id: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      sectors: {
+        Row: {
+          chief: string
+          created_at: string
+          id: string
+          name: string
+          type: Database["public"]["Enums"]["sector_type"]
+        }
+        Insert: {
+          chief?: string
+          created_at?: string
+          id?: string
+          name: string
+          type: Database["public"]["Enums"]["sector_type"]
+        }
+        Update: {
+          chief?: string
+          created_at?: string
+          id?: string
+          name?: string
+          type?: Database["public"]["Enums"]["sector_type"]
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      waitlist: {
+        Row: {
+          id: string
+          note: string
+          origin: string
+          patient_age: number
+          patient_diagnosis: string
+          patient_name: string
+          priority: Database["public"]["Enums"]["waitlist_priority"]
+          requested_sector_id: string
+          waiting_since: string
+        }
+        Insert: {
+          id?: string
+          note?: string
+          origin?: string
+          patient_age: number
+          patient_diagnosis: string
+          patient_name: string
+          priority: Database["public"]["Enums"]["waitlist_priority"]
+          requested_sector_id: string
+          waiting_since?: string
+        }
+        Update: {
+          id?: string
+          note?: string
+          origin?: string
+          patient_age?: number
+          patient_diagnosis?: string
+          patient_name?: string
+          priority?: Database["public"]["Enums"]["waitlist_priority"]
+          requested_sector_id?: string
+          waiting_since?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "waitlist_requested_sector_id_fkey"
+            columns: ["requested_sector_id"]
+            isOneToOne: false
+            referencedRelation: "sectors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "coordinator" | "nurse"
+      bed_status: "vacant" | "occupied" | "cleaning" | "isolation"
+      sector_type: "critical" | "infirmary"
+      waitlist_priority: "emergency" | "very_urgent" | "urgent" | "standard"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +336,11 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "coordinator", "nurse"],
+      bed_status: ["vacant", "occupied", "cleaning", "isolation"],
+      sector_type: ["critical", "infirmary"],
+      waitlist_priority: ["emergency", "very_urgent", "urgent", "standard"],
+    },
   },
 } as const
