@@ -1,15 +1,22 @@
-import { Link, Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import {
   Activity,
   BedDouble,
   LayoutDashboard,
   ListOrdered,
+  LogOut,
   Settings2,
   Stethoscope,
 } from "lucide-react";
 import { HospitalProvider } from "@/lib/hospital-store";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_app")({
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) throw redirect({ to: "/login" });
+  },
   component: AppLayout,
 });
 
@@ -22,6 +29,37 @@ const navItems = [
 
 function AppLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
+  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) {
+        const meta = data.user.user_metadata as { full_name?: string; name?: string };
+        setUser({
+          name: meta.full_name || meta.name || (data.user.email?.split("@")[0] ?? "Usuário"),
+          email: data.user.email ?? "",
+        });
+      }
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (!session) navigate({ to: "/login" });
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [navigate]);
+
+  const initials = (user?.name ?? "US")
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    navigate({ to: "/login" });
+  };
+
 
   return (
     <HospitalProvider>
@@ -69,16 +107,26 @@ function AppLayout() {
           <div className="m-3 rounded-xl border border-sidebar-border/60 bg-sidebar-accent/40 p-3">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/20 text-sm font-semibold text-primary">
-                AS
+                {initials}
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium">Enf. Ana Silva</p>
-                <p className="truncate text-xs text-sidebar-foreground/60">Plantonista · Noite</p>
+                <p className="truncate text-sm font-medium">{user?.name ?? "Carregando…"}</p>
+                <p className="truncate text-xs text-sidebar-foreground/60">{user?.email ?? "Plantonista"}</p>
               </div>
             </div>
-            <div className="mt-3 flex items-center gap-2 text-xs text-emerald-400">
-              <Activity className="h-3.5 w-3.5" />
-              Plantão ativo
+            <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+              <span className="flex items-center gap-1.5 text-emerald-400">
+                <Activity className="h-3.5 w-3.5" />
+                Plantão ativo
+              </span>
+              <button
+                onClick={signOut}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                title="Sair"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sair
+              </button>
             </div>
           </div>
         </aside>
@@ -93,10 +141,19 @@ function AppLayout() {
           </div>
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
-              AS
+              {initials}
             </div>
+            <button
+              onClick={signOut}
+              className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+              title="Sair"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
           </div>
         </header>
+
+
 
         <main className="pb-24 lg:pb-10 lg:pl-64">
           <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
